@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Línea base - Puntos y Offset</title>
+
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#fff; --text:#111827; --muted:#6b7280;
+      --line:rgba(17,24,39,.12); --shadow:0 10px 25px rgba(0,0,0,.08);
+      --accent:#2563eb;
+    }
+    *{ box-sizing:border-box; font-family:"Century Gothic","CenturyGothic","AppleGothic",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+    body{ margin:0; background:var(--bg); color:var(--text); }
+    .wrap{ max-width:1300px; margin:24px auto; padding:0 16px 60px; }
+
+    header{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:flex-start; }
+    .brand{ display:flex; gap:12px; align-items:center; }
+    .brand img{
+      width:52px; height:52px; object-fit:contain; border-radius:14px;
+      border:1px solid var(--line); background:#fff; padding:6px; box-shadow:0 6px 16px rgba(0,0,0,.10);
+    }
+    h1{ margin:0; font-size:20px; }
+    .sub{ margin:6px 0 0; color:var(--muted); font-size:13px; max-width:920px; }
+
+    .toolbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    button{
+      border:1px solid var(--line); background:#fff; color:var(--text);
+      padding:10px 12px; border-radius:12px; cursor:pointer; font-weight:700; font-size:13px;
+      box-shadow:0 6px 16px rgba(0,0,0,.06);
+    }
+    button.primary{ background:linear-gradient(180deg, rgba(37,99,235,.95), rgba(29,78,216,.95)); color:#fff; border-color:rgba(29,78,216,.65); }
+    button:hover{ border-color:rgba(17,24,39,.25); }
+
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:6px 10px; border-radius:999px; border:1px solid var(--line);
+      background:#fff; color:var(--muted); font-size:12px; box-shadow:0 6px 16px rgba(0,0,0,.06);
+    }
+    .dot{ width:8px; height:8px; border-radius:50%; background:#16a34a; }
+    .dot.warn{ background:#f59e0b; }
+
+    .grid{ display:grid; grid-template-columns: 1fr 1.9fr; gap:14px; margin-top:14px; }
+    @media (max-width: 1100px){ .grid{ grid-template-columns:1fr; } }
+
+    .card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:var(--shadow); position:relative; }
+    .card h2{ margin:0 0 10px; font-size:13px; color:var(--muted); font-weight:800; text-transform:uppercase; letter-spacing:.12em; }
+
+    .kv{ display:grid; grid-template-columns: 1fr 280px; gap:10px 14px; }
+    .kv .k{ font-weight:700; font-size:13px; }
+    .kv .v{
+      text-align:right; padding:7px 10px; border:1px solid rgba(17,24,39,.10);
+      border-radius:12px; background:#f9fafb; font-variant-numeric: tabular-nums;
+    }
+    .v.empty{ color:rgba(17,24,39,.45); }
+
+    .hint{ margin-top:10px; color:var(--muted); font-size:12px; }
+
+    .table-wrap{
+      overflow:auto; max-height:640px; border-radius:14px; border:1px solid rgba(17,24,39,.10); background:#fff;
+    }
+    table{ width:100%; border-collapse:separate; border-spacing:0; }
+    thead th{
+      position:sticky; top:0; background:#fff; z-index:1;
+      text-align:left; padding:10px; font-size:12px; color:var(--muted);
+      border-bottom:1px solid rgba(17,24,39,.10); white-space:nowrap;
+    }
+    tbody td{
+      padding:10px; font-size:13px; border-bottom:1px solid rgba(17,24,39,.08); white-space:nowrap;
+    }
+    tbody tr:hover td{ background:#f9fafb; }
+    .num{ text-align:right; font-variant-numeric: tabular-nums; }
+
+    dialog{
+      width:min(920px, calc(100% - 24px));
+      border:none; border-radius:18px; padding:0;
+      background:#fff; color:var(--text);
+      box-shadow: 0 30px 90px rgba(0,0,0,.35);
+      border:1px solid rgba(17,24,39,.12);
+    }
+    dialog::backdrop{ background:rgba(0,0,0,.35); backdrop-filter: blur(2px); }
+    .dlg-hd{ padding:14px 16px; border-bottom:1px solid rgba(17,24,39,.10); display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .dlg-hd b{ font-size:14px; }
+    .dlg-bd{ padding:14px 16px 4px; }
+    .dlg-ft{ padding:12px 16px 16px; display:flex; gap:10px; justify-content:flex-end; }
+    .form{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 920px){ .form{ grid-template-columns:1fr; } }
+    label{ display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--muted); }
+    input{
+      padding:10px 12px; border-radius:12px; border:1px solid rgba(17,24,39,.14);
+      background:#fff; color:var(--text); outline:none; font-size:13px;
+    }
+    input::placeholder{ color: rgba(107,114,128,.55); }
+    input:focus{ border-color: rgba(37,99,235,.65); box-shadow: 0 0 0 3px rgba(37,99,235,.18); }
+    .row2{ grid-column: 1 / -1; }
+    code{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="Logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div>
+          <h1>Línea base - Puntos y Offset</h1>
+          <p class="sub">
+            Abs inicial se ingresa como número (ej. <b>19780</b> = <b>K19+780.000</b>).
+            Offset vacío o 0: se genera tabla y las columnas offset quedan en blanco.
+            Offset ≠ 0: calcula coordenadas offset (positivo=izquierda, negativo=derecha; sentido Inicio→Fin).
+          </p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">Listo</span></span>
+        <button class="primary" id="btnBasic">Configurar línea base</button>
+        <button id="btnCSV">Exportar CSV</button>
+        <button id="btnClear">Limpiar todo</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Datos básicos</h2>
+        <div class="kv" id="basicKV"></div>
+        <div class="hint">
+          Longitud = √((N2−N1)² + (E2−E1)²). El offset se aplica perpendicular a la línea base.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tabla (puntos con offset)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:80px;">Punto</th>
+                <th style="min-width:140px;">Abs</th>
+                <th style="min-width:140px;" class="num">Dist acum (m)</th>
+                <th style="min-width:170px;" class="num">Norte (base)</th>
+                <th style="min-width:170px;" class="num">Este (base)</th>
+                <th style="min-width:170px;" class="num">Norte (offset)</th>
+                <th style="min-width:170px;" class="num">Este (offset)</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="hint">
+          Puntos: 0, Δ, 2Δ, …, y último punto = Longitud (aunque no coincida exacto).
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Dialog autor -->
+  <dialog id="dlgAuthor">
+    <div class="dlg-hd">
+      <b>Información</b>
+      <button id="closeAuthor">Cerrar</button>
+    </div>
+    <div class="dlg-bd">
+      <p style="margin:0 0 10px; font-weight:800;">Creado por: Sergio H. Rico Sierra – Ing. Topográfico</p>
+      <p style="margin:0 0 14px; color:#6b7280; font-size:13px;">
+        Generador de puntos sobre línea base con cálculo de offset perpendicular.
+      </p>
+    </div>
+    <div class="dlg-ft">
+      <button class="primary" id="okAuthor">Entendido</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog configuración -->
+  <dialog id="dlgBasic">
+    <form method="dialog" id="formBasic">
+      <div class="dlg-hd">
+        <b>Configurar línea base</b>
+        <button value="cancel">Cerrar</button>
+      </div>
+
+      <div class="dlg-bd">
+        <div class="form">
+          <label>
+            Punto inicial - Norte
+            <input name="n1" type="number" step="0.001" placeholder="Ej: 104711.512" required />
+          </label>
+          <label>
+            Punto inicial - Este
+            <input name="e1" type="number" step="0.001" placeholder="Ej: 101207.069" required />
+          </label>
+
+          <label>
+            Punto final - Norte
+            <input name="n2" type="number" step="0.001" placeholder="Ej: 104829.525" required />
+          </label>
+          <label>
+            Punto final - Este
+            <input name="e2" type="number" step="0.001" placeholder="Ej: 101228.814" required />
+          </label>
+
+          <label class="row2">
+            Abs del punto inicial (ej: 19780 = K19+780.000)
+            <input name="abs0" type="number" step="0.001" placeholder="Ej: 19780" required />
+          </label>
+
+          <label>
+            Intervalo (m) cada cuánto generar puntos
+            <input name="intervalo" type="number" step="0.001" placeholder="Ej: 6.100" required />
+          </label>
+
+          <label>
+            Offset / Desplazamiento (m) [opcional]
+            <input name="offset" type="number" step="0.001" placeholder="Ej: 1.500 (vacío o 0 = columnas offset en blanco)" />
+          </label>
+
+          <label>
+            Longitud calculada (m)
+            <input name="longitud" type="text" readonly placeholder="Se calcula automáticamente" />
+          </label>
+
+          <div class="row2" style="color:#6b7280; font-size:12px; margin-top:6px;">
+            Offset positivo = izquierda; Offset negativo = derecha (sentido Inicio→Fin).
+          </div>
+        </div>
+      </div>
+
+      <div class="dlg-ft">
+        <button value="cancel">Cancelar</button>
+        <button class="primary" value="save">Guardar y generar tabla</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "linea_base_offset_v2";
+    const state = { basic: {}, rows: [] };
+
+    const $ = (sel) => document.querySelector(sel);
+    const statusDot = $("#statusDot");
+    const statusText = $("#statusText");
+
+    function setStatus(kind, text){
+      statusText.textContent = text;
+      statusDot.classList.toggle("warn", kind === "warn");
+    }
+
+    function fmt(n, dec=3){
+      const num = Number(n);
+      if (!isFinite(num)) return "";
+      return num.toFixed(dec);
+    }
+    function showValOrDash(v, dec=3){
+      const s = fmt(v, dec);
+      return s ? s : "—";
+    }
+
+    function load(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try{
+        const parsed = JSON.parse(raw);
+        if (parsed?.basic) state.basic = parsed.basic;
+        if (Array.isArray(parsed?.rows)) state.rows = parsed.rows;
+      }catch(e){}
+    }
+    function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function calcGeomLen(n1,e1,n2,e2){
+      return Math.hypot((n2-n1),(e2-e1));
+    }
+
+    // 19780 => K19+780.000
+    function metersToAbsK(meters){
+      const v = Number(meters);
+      const km = Math.floor(v / 1000);
+      const rest = v - km*1000;
+      const restStr = rest.toFixed(3).padStart(7, "0"); // "780.000"
+      return `K${km}+${restStr}`;
+    }
+
+    function regenerate(){
+      const b = state.basic;
+
+      const n1 = Number(b.n1), e1 = Number(b.e1), n2 = Number(b.n2), e2 = Number(b.e2);
+      const intervalo = Number(b.intervalo);
+      const abs0m = Number(b.abs0);
+
+      // Offset: vacío o 0 => se asume 0 y NO se calcula offset (columnas quedan en blanco)
+      let offset = 0;
+      let calcOffset = false;
+      if (b.offset !== "" && b.offset !== null && typeof b.offset !== "undefined") {
+        const off = Number(b.offset);
+        if (isFinite(off) && off !== 0) {
+          offset = off;
+          calcOffset = true;
+        }
+      }
+
+      const ok =
+        isFinite(n1) && isFinite(e1) && isFinite(n2) && isFinite(e2) &&
+        isFinite(intervalo) && intervalo > 0 &&
+        isFinite(abs0m);
+
+      if (!ok){ state.rows = []; return; }
+
+      const L = calcGeomLen(n1,e1,n2,e2);
+      if (!(L > 0)){ state.rows = []; return; }
+
+      // unitario sobre línea base
+      const uN = (n2-n1)/L;
+      const uE = (e2-e1)/L;
+
+      // unitario perpendicular izquierda = (-uE, +uN)
+      const pN = -uE;
+      const pE =  uN;
+
+      // distancias
+      const dists = [];
+      for (let d = 0; d <= L + 1e-9; d += intervalo) dists.push(d);
+      if (Math.abs(dists[dists.length-1] - L) > 1e-6) dists.push(L);
+
+      const rows = dists.map((d, i) => {
+        const NorteBase = n1 + uN*d;
+        const EsteBase  = e1 + uE*d;
+
+        const NorteOff = calcOffset ? (NorteBase + pN*offset) : null;
+        const EsteOff  = calcOffset ? (EsteBase  + pE*offset) : null;
+
+        const absM = abs0m + d;
+
+        return {
+          punto: i+1,
+          abs: metersToAbsK(absM),
+          dist: Number(d.toFixed(3)),
+          nBase: Number(NorteBase.toFixed(3)),
+          eBase: Number(EsteBase.toFixed(3)),
+          nOff:  (NorteOff === null ? null : Number(NorteOff.toFixed(3))),
+          eOff:  (EsteOff  === null ? null : Number(EsteOff.toFixed(3))),
+        };
+      });
+
+      state.basic.longitud_calc = Number(L.toFixed(3));
+      state.basic.abs0_fmt = metersToAbsK(abs0m);
+      state.basic.offset_calc = calcOffset ? offset : 0;
+      state.basic.offset_mode = calcOffset ? "APLICADO" : "0 (en blanco)";
+      state.rows = rows;
+    }
+
+    function renderBasic(){
+      const kv = $("#basicKV");
+      const b = state.basic;
+
+      const offsetShow = (b.offset_mode === "APLICADO") ? showValOrDash(b.offset_calc) : "0 (en blanco)";
+
+      const items = [
+        ["Inicial Norte", showValOrDash(b.n1)],
+        ["Inicial Este", showValOrDash(b.e1)],
+        ["Final Norte", showValOrDash(b.n2)],
+        ["Final Este", showValOrDash(b.e2)],
+        ["Abs inicial (m)", isFinite(Number(b.abs0)) ? String(b.abs0) : "—"],
+        ["Abs inicial (formato)", b.abs0_fmt ? b.abs0_fmt : "—"],
+        ["Intervalo (m)", showValOrDash(b.intervalo)],
+        ["Offset (m)", offsetShow],
+        ["Longitud (m) [calc]", showValOrDash(b.longitud_calc)]
+      ];
+
+      kv.innerHTML = items.map(([k,v]) => `
+        <div class="k">${k}</div>
+        <div class="v ${v==="—" ? "empty":""}">${v}</div>
+      `).join("");
+    }
+
+    function renderRows(){
+      const tbody = $("#tbody");
+      tbody.innerHTML = "";
+
+      if (!state.rows.length){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="7" style="color:rgba(17,24,39,.65); padding:16px;">
+          Sin datos. Abre “Configurar línea base”, ingresa valores y guarda.
+        </td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+
+      for (const r of state.rows){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.punto}</td>
+          <td>${r.abs}</td>
+          <td class="num">${fmt(r.dist)}</td>
+          <td class="num">${fmt(r.nBase)}</td>
+          <td class="num">${fmt(r.eBase)}</td>
+          <td class="num">${r.nOff === null ? "" : fmt(r.nOff)}</td>
+          <td class="num">${r.eOff === null ? "" : fmt(r.eOff)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // Dialog configuración
+    const dlgBasic = $("#dlgBasic");
+    const formBasic = $("#formBasic");
+
+    function recalcLengthInDialog(){
+      const n1 = Number(formBasic.n1.value), e1 = Number(formBasic.e1.value);
+      const n2 = Number(formBasic.n2.value), e2 = Number(formBasic.e2.value);
+      if (isFinite(n1) && isFinite(e1) && isFinite(n2) && isFinite(e2)){
+        const L = calcGeomLen(n1,e1,n2,e2);
+        formBasic.longitud.value = (L>0) ? fmt(L) : "";
+      } else {
+        formBasic.longitud.value = "";
+      }
+    }
+
+    function openBasicDialog(){
+      const b = state.basic || {};
+      ["n1","e1","n2","e2","abs0","intervalo","offset"].forEach(k => formBasic[k].value = (b[k] ?? ""));
+      recalcLengthInDialog();
+      dlgBasic.showModal();
+    }
+
+    ["n1","e1","n2","e2"].forEach(k => formBasic[k].addEventListener("input", recalcLengthInDialog));
+
+    formBasic.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(formBasic);
+      const getN = (k) => Number(fd.get(k));
+      const getS = (k) => (fd.get(k) ?? "").toString().trim();
+
+      const offsetRaw = getS("offset"); // "" si está vacío
+
+      state.basic = {
+        n1: getN("n1"),
+        e1: getN("e1"),
+        n2: getN("n2"),
+        e2: getN("e2"),
+        abs0: getN("abs0"),
+        intervalo: getN("intervalo"),
+        offset: offsetRaw // se conserva "" si está vacío
+      };
+
+      regenerate();
+      save();
+      renderBasic();
+      renderRows();
+      dlgBasic.close();
+
+      setStatus("ok", (offsetRaw === "" || Number(offsetRaw) === 0) ? "Tabla generada (offset en blanco)" : "Tabla generada (offset aplicado)");
+    });
+
+    // CSV
+    function csvCell(v){
+      const s = String(v ?? "");
+      if (/[",\n]/.test(s)) return `"${s.replace(/"/g,'""')}"`;
+      return s;
+    }
+
+    function exportCSV(){
+      if (!state.rows.length){
+        setStatus("warn","No hay tabla para exportar");
+        return;
+      }
+      const b = state.basic;
+      const lines = [];
+      lines.push("BASICO,VALOR");
+      [
+        ["Inicial Norte", b.n1],
+        ["Inicial Este", b.e1],
+        ["Final Norte", b.n2],
+        ["Final Este", b.e2],
+        ["Abs inicial (m)", b.abs0],
+        ["Abs inicial (formato)", b.abs0_fmt],
+        ["Intervalo (m)", b.intervalo],
+        ["Offset (entrada)", b.offset === "" ? "" : b.offset],
+        ["Offset (aplicado)", b.offset_mode === "APLICADO" ? b.offset_calc : ""],
+        ["Longitud (m) [calc]", b.longitud_calc],
+      ].forEach(([k,v]) => lines.push(`${csvCell(k)},${csvCell(v)}`));
+
+      lines.push("");
+      lines.push("Punto,Abs,Dist (m),Norte_base,Este_base,Norte_offset,Este_offset");
+      state.rows.forEach(r => {
+        lines.push([
+          r.punto, r.abs, r.dist, r.nBase, r.eBase,
+          (r.nOff === null ? "" : r.nOff),
+          (r.eOff === null ? "" : r.eOff)
+        ].map(csvCell).join(","));
+      });
+
+      const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "linea_base_puntos_offset.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus("ok","CSV exportado");
+    }
+
+    function clearAll(){
+      if (!confirm("¿Seguro que deseas limpiar todo?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    $("#btnBasic").addEventListener("click", openBasicDialog);
+    $("#btnCSV").addEventListener("click", exportCSV);
+    $("#btnClear").addEventListener("click", clearAll);
+
+    // Dialog autor al abrir (una vez por sesión)
+    const dlgAuthor = $("#dlgAuthor");
+    $("#okAuthor").addEventListener("click", () => dlgAuthor.close());
+    $("#closeAuthor").addEventListener("click", () => dlgAuthor.close());
+
+    window.addEventListener("load", () => {
+      const key = "author_shown_lineabase_v1";
+      if (!sessionStorage.getItem(key)){
+        sessionStorage.setItem(key, "1");
+        dlgAuthor.showModal();
+      }
+    });
+
+    // Init
+    load();
+    if (Object.keys(state.basic||{}).length) regenerate();
+    renderBasic();
+    renderRows();
+  </script>
+</body>
+</html>
